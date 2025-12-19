@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Singularity | Mathematical Purity</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --accent: #00d4ff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --text: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #starfield {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-weight: 200;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .equation-box {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .target-info {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 2rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        #result-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .signature {
+            font-style: italic;
+            color: var(--accent);
+            margin-top: 20px;
+            font-family: serif;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="container">
+    <h1>Singularity</h1>
+    <div class="target-info">APPROACH THE PURITY OF: <span id="target-num">0</span></div>
+    <div class="equation-box" id="current-val">1</div>
+    <div class="controls">
+        <button onclick="applyOp('add')">+ Prime Flux</button>
+        <button onclick="applyOp('sub')">- Entropy</button>
+        <button onclick="applyOp('mul')">× Synthesis</button>
+        <button onclick="applyOp('div')">÷ Reduction</button>
+    </div>
+    <p style="margin-top: 20px; font-size: 0.7rem; letter-spacing: 2px;">Steps Taken: <span id="step-count">0</span></p>
+</div>
+
+<div id="result-screen">
+    <h2 id="ending-title"></h2>
+    <p id="ending-desc" style="max-width: 600px; text-align: center; line-height: 1.6;"></p>
+    <div class="signature" id="math-sig"></div>
+    <button onclick="location.reload()" style="margin-top: 30px;">Restart the Infinite Loop</button>
+</div>
+
+<script>
+    // Configuration
+    let currentVal = 1;
+    let targetVal = Math.floor(Math.random() * 1000) + 50;
+    let steps = 0;
+    let path = [];
+
+    document.getElementById('target-num').innerText = targetVal;
+    document.getElementById('current-val').innerText = currentVal;
+
+    function applyOp(op) {
+        steps++;
+        path.push(op);
+        const mod = Math.floor(Math.random() * 10) + 2;
+
+        if(op === 'add') currentVal += mod;
+        if(op === 'sub') currentVal -= mod;
+        if(op === 'mul') currentVal *= 2;
+        if(op === 'div') currentVal = Math.floor(currentVal / 2);
+
+        document.getElementById('current-val').innerText = currentVal;
+        document.getElementById('step-count').innerText = steps;
+
+        if (currentVal === targetVal) {
+            triggerEnding();
+        } else if (Math.abs(currentVal) > 5000) {
+            currentVal = 1; // Prevent overflow, loop back
+        }
+    }
+
+    function triggerEnding() {
+        const screen = document.getElementById('result-screen');
+        const sig = document.getElementById('math-sig');
+        
+        // Generate a unique "Ending" based on path and steps
+        // This creates millions of possible permutations
+        const uniqueID = btoa(path.join('-')).substring(0, 10);
+        const endingType = steps < 10 ? "The Architect's Shortcut" : "The Long Equation of Time";
+        
+        document.getElementById('ending-title').innerText = "RESOLUTION REACHED";
+        document.getElementById('ending-desc').innerText = `Through ${steps} operations of pure sensing, you have reached the mathematical singularity. Your path was unique among millions of possible operational solutions.`;
+        sig.innerText = `Ending Signature: [${uniqueID}-${targetVal}]`;
+        
+        screen.style.display = 'flex';
+    }
+
+    // Background Animation
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const stars = Array(200).fill().map(() => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.5
+    }));
+
+    function animate() {
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff';
+        stars.forEach(s => {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+            s.y += s.speed;
+            if (s.y > canvas.height) s.y = 0;
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+</script>
+
+</body>
+</html>
